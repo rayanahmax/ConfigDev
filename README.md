@@ -2,7 +2,20 @@
 
 **Live site: [https://configdev.com](https://configdev.com)**
 
-A collection of free, client-side infrastructure utilities for DevOps engineers, cloud architects, SREs, and backend developers. Every tool runs entirely inside the browser — no uploads, no server round-trips, no data egress.
+Modern, client-side developer utilities for DevOps engineers, cloud architects, SREs, and backend developers. Every tool runs entirely inside the browser — no uploads, no server round-trips, no data egress.
+
+---
+
+## The Local-First, Privacy-First Philosophy
+
+Pasting sensitive data — stack traces, Kubernetes manifests, API keys, server logs — into random online utilities is a real security risk. Most tools process your input on a backend server, meaning your production secrets transit infrastructure you don't control.
+
+ConfigDev eliminates this entirely:
+
+- **Zero Ingress** — Data never leaves your machine. All parsing, encoding, and scrubbing runs inside your browser's V8 sandbox.
+- **No Backend** — No databases, no history, no analytics on your input.
+- **Offline Capable** — Once the page loads, disconnect from the internet. Every tool keeps working.
+- **Verifiable** — Open DevTools → Network tab while using any tool. Zero outbound requests.
 
 ---
 
@@ -12,23 +25,23 @@ A collection of free, client-side infrastructure utilities for DevOps engineers,
 
 | Tool | URL | Description |
 |---|---|---|
-| PII Masker & Log Scrubber | `/pii-masker-log-scrubber` | Redact emails, IPs, JWTs, API keys, and secrets from raw log dumps using local regex execution |
-| K8s Manifest Sanitizer | `/k8s-manifest-sanitizer` | Base64 encode and decode Kubernetes Secret data blocks, convert `stringData` to `data`, and scrub manifests for safe Git commits |
+| PII Masker & Log Scrubber | [/pii-masker-log-scrubber](https://configdev.com/pii-masker-log-scrubber) | Strip emails, IPs, JWTs, credit cards, and secrets from raw logs locally before sharing with LLMs or issue trackers |
+| K8s Manifest Sanitizer | [/k8s-manifest-sanitizer](https://configdev.com/k8s-manifest-sanitizer) | Base64 encode/decode Kubernetes Secret data blocks, convert stringData to data, and scrub manifests for safe Git commits |
 
 ### Infrastructure & Config
 
 | Tool | URL | Description |
 |---|---|---|
-| Crontab to Systemd Converter | `/cron-to-systemd-converter` | Translate legacy crontab expressions into production-ready systemd `.service` and `.timer` unit files |
-| Env to JSON Converter | `/env-to-json` | Parse standard `.env` key-value assignment files into clean, formatted JSON objects |
-| JSON to Env Converter | `/json-to-env` | Flatten nested JSON objects into standard `.env` key-value lines with configurable delimiter formatting |
+| Crontab to Systemd Converter | [/cron-to-systemd-converter](https://configdev.com/cron-to-systemd-converter) | Translate legacy crontab expressions into production-ready systemd `.service` and `.timer` unit files |
+| Env to JSON Converter | [/env-to-json](https://configdev.com/env-to-json) | Parse standard `.env` key-value files into clean, formatted JSON objects ready for any pipeline |
+| JSON to Env Converter | [/json-to-env](https://configdev.com/json-to-env) | Flatten nested JSON objects into standard `.env` key-value lines with configurable delimiter formatting |
 
 ### Networking & Data
 
 | Tool | URL | Description |
 |---|---|---|
-| CIDR Subnet Calculator | `/cidr-subnet-calculator` | Compute subnet boundaries, usable host ranges, broadcast addresses, and network masks for any IPv4 block |
-| CSV to JSON Schema Builder | `/csv-to-json-schema` | Inspect CSV column structures and auto-generate a valid JSON Schema Draft-07 specification file |
+| CIDR Subnet Calculator | [/cidr-subnet-calculator](https://configdev.com/cidr-subnet-calculator) | Compute subnet boundaries, usable host ranges, broadcast addresses, and network masks for any IPv4 block |
+| CSV to JSON Schema Builder | [/csv-to-json-schema](https://configdev.com/csv-to-json-schema) | Inspect CSV column structures and auto-generate a valid JSON Schema Draft-07 specification file |
 
 ---
 
@@ -50,7 +63,7 @@ The `CIDRCalculator` component accepts optional `defaultIp` and `defaultCidr` pr
 
 | Layer | Choice |
 |---|---|
-| Framework | Astro v7, static output mode |
+| Framework | [Astro](https://astro.build/) v7 — static output, zero-JS by default |
 | Interactive components | React 19 with `client:load` hydration |
 | Styling | Tailwind CSS v4 |
 | Deployment | Cloudflare Pages |
