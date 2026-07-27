@@ -20,9 +20,20 @@ interface CloudTemplate {
   description: string;
 }
 
-export default function CIDRCalculator() {
-  const [ipInput, setIpInput] = useState('10.0.0.0');
-  const [cidrInput, setCidrInput] = useState(16);
+interface CIDRCalculatorProps {
+  defaultIp?: string;
+  defaultCidr?: number;
+  subnet?: number | string;
+}
+
+export default function CIDRCalculator({
+  defaultIp = '10.0.0.0',
+  defaultCidr = 16,
+  subnet
+}: CIDRCalculatorProps = {}) {
+  const initialCidr = subnet !== undefined ? Number(subnet) : defaultCidr;
+  const [ipInput, setIpInput] = useState(defaultIp);
+  const [cidrInput, setCidrInput] = useState(initialCidr);
   const [results, setResults] = useState<SubnetResults | null>(null);
   const [error, setError] = useState('');
   

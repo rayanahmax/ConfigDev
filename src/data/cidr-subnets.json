@@ -1,0 +1,302 @@
+[
+  {
+    "subnet": "3",
+    "defaultIp": "32.0.0.0",
+    "usableHosts": 536870910,
+    "cloudReservedIps": 5,
+    "subnetMask": "224.0.0.0",
+    "binaryMask": "11100000.00000000.00000000.00000000",
+    "commonUseCase": "Ultra-large multi-region aggregation block used for supernet routing and core backbones.",
+    "terraformSnippet": "# AWS VPC maximum allowed CIDR block size is /16.\n# /3 CIDR blocks are used for supernet route table aggregation.\nresource \"aws_route\" \"supernet_3\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"32.0.0.0/3\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "4",
+    "defaultIp": "16.0.0.0",
+    "usableHosts": 268435454,
+    "cloudReservedIps": 5,
+    "subnetMask": "240.0.0.0",
+    "binaryMask": "11110000.00000000.00000000.00000000",
+    "commonUseCase": "Large-scale backbone IP allocation block for major enterprise WAN supernetting.",
+    "terraformSnippet": "# AWS VPC maximum allowed CIDR block size is /16.\n# /4 CIDR blocks are used for supernet route table aggregation.\nresource \"aws_route\" \"supernet_4\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"16.0.0.0/4\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "5",
+    "defaultIp": "8.0.0.0",
+    "usableHosts": 134217726,
+    "cloudReservedIps": 5,
+    "subnetMask": "248.0.0.0",
+    "binaryMask": "11111000.00000000.00000000.00000000",
+    "commonUseCase": "Regional cloud provider backbone allocation supernet.",
+    "terraformSnippet": "# AWS VPC maximum allowed CIDR block size is /16.\n# /5 CIDR blocks are used for supernet route table aggregation.\nresource \"aws_route\" \"supernet_5\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"8.0.0.0/5\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "6",
+    "defaultIp": "4.0.0.0",
+    "usableHosts": 67108862,
+    "cloudReservedIps": 5,
+    "subnetMask": "252.0.0.0",
+    "binaryMask": "11111100.00000000.00000000.00000000",
+    "commonUseCase": "Broad ISP allocation block for regional internet distribution.",
+    "terraformSnippet": "# AWS VPC maximum allowed CIDR block size is /16.\n# /6 CIDR blocks are used for supernet route table aggregation.\nresource \"aws_route\" \"supernet_6\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"4.0.0.0/6\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "7",
+    "defaultIp": "2.0.0.0",
+    "usableHosts": 33554430,
+    "cloudReservedIps": 5,
+    "subnetMask": "254.0.0.0",
+    "binaryMask": "11111110.00000000.00000000.00000000",
+    "commonUseCase": "Aggregate supernet for major global transit networks.",
+    "terraformSnippet": "# AWS VPC maximum allowed CIDR block size is /16.\n# /7 CIDR blocks are used for supernet route table aggregation.\nresource \"aws_route\" \"supernet_7\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"2.0.0.0/7\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "8",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 16777214,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.0.0.0",
+    "binaryMask": "11111111.00000000.00000000.00000000",
+    "commonUseCase": "Class A private network allocation (10.0.0.0/8) for massive enterprise networks.",
+    "terraformSnippet": "# AWS VPC CIDR blocks can be up to /16, allocated within private /8 blocks.\nresource \"aws_vpc\" \"vpc_10_0\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_hostnames = true\n  tags = {\n    Name = \"enterprise-vpc-from-10-8\"\n  }\n}"
+  },
+  {
+    "subnet": "9",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 8388606,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.128.0.0",
+    "binaryMask": "11111111.10000000.00000000.00000000",
+    "commonUseCase": "Half of Class A address space used for global enterprise multi-cloud backbones.",
+    "terraformSnippet": "# Aggregated enterprise route entry for /9 block.\nresource \"aws_route\" \"supernet_9\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"10.0.0.0/9\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "10",
+    "defaultIp": "100.64.0.0",
+    "usableHosts": 4194302,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.192.0.0",
+    "binaryMask": "11111111.11000000.00000000.00000000",
+    "commonUseCase": "Carrier-Grade NAT (CGNAT) / RFC 6598 shared address space.",
+    "terraformSnippet": "# AWS VPC secondary CIDR block from CGNAT space.\nresource \"aws_vpc_ipv4_cidr_block_association\" \"cgnat\" {\n  vpc_id     = aws_vpc.main.id\n  cidr_block = \"100.64.0.0/16\"\n}"
+  },
+  {
+    "subnet": "11",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 2097150,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.224.0.0",
+    "binaryMask": "11111111.11100000.00000000.00000000",
+    "commonUseCase": "Large multi-region cloud transit supernet for global hybrid infrastructure.",
+    "terraformSnippet": "# Transit Gateway CIDR route aggregation block for /11.\nresource \"aws_ec2_transit_gateway_route\" \"route_11\" {\n  destination_cidr_block         = \"10.0.0.0/11\"\n  transit_gateway_route_table_id = aws_ec2_transit_gateway_route_table.main.id\n  transit_gateway_attachment_id  = aws_ec2_transit_gateway_vpc_attachment.main.id\n}"
+  },
+  {
+    "subnet": "12",
+    "defaultIp": "172.16.0.0",
+    "usableHosts": 1048574,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.240.0.0",
+    "binaryMask": "11111111.11110000.00000000.00000000",
+    "commonUseCase": "Class B private network allocation (172.16.0.0/12) and Azure Enterprise VNet space.",
+    "terraformSnippet": "# Azure Virtual Network using the private /12 range.\nresource \"azurerm_virtual_network\" \"vnet\" {\n  name                = \"enterprise-vnet\"\n  address_space       = [\"172.16.0.0/12\"]\n  location            = \"East US\"\n  resource_group_name = \"rg-network\"\n}"
+  },
+  {
+    "subnet": "13",
+    "defaultIp": "172.16.0.0",
+    "usableHosts": 524286,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.248.0.0",
+    "binaryMask": "11111111.11111000.00000000.00000000",
+    "commonUseCase": "Large enterprise WAN aggregation block covering multiple datacenters.",
+    "terraformSnippet": "# Azure Virtual Network using /13 space.\nresource \"azurerm_virtual_network\" \"vnet_13\" {\n  name                = \"corp-vnet\"\n  address_space       = [\"172.16.0.0/13\"]\n  location            = \"East US\"\n  resource_group_name = \"rg-network\"\n}"
+  },
+  {
+    "subnet": "14",
+    "defaultIp": "172.16.0.0",
+    "usableHosts": 262142,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.252.0.0",
+    "binaryMask": "11111111.11111100.00000000.00000000",
+    "commonUseCase": "Multi-datacenter inter-region transit network for hybrid cloud routing.",
+    "terraformSnippet": "# Regional WAN route entry for /14 block.\nresource \"aws_route\" \"wan_14\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"172.16.0.0/14\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "15",
+    "defaultIp": "172.16.0.0",
+    "usableHosts": 131070,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.254.0.0",
+    "binaryMask": "11111111.11111110.00000000.00000000",
+    "commonUseCase": "Enterprise regional cloud footprint combining multiple VPC networks.",
+    "terraformSnippet": "# Regional aggregation route for /15 block.\nresource \"aws_route\" \"region_15\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"172.16.0.0/15\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "16",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 65534,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.0.0",
+    "binaryMask": "11111111.11111111.00000000.00000000",
+    "commonUseCase": "Maximum allowable size for AWS VPC creation and standard Class B private subnet.",
+    "terraformSnippet": "resource \"aws_vpc\" \"vpc_16\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_hostnames = true\n  tags = {\n    Name = \"prod-vpc-16\"\n  }\n}"
+  },
+  {
+    "subnet": "17",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 32766,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.128.0",
+    "binaryMask": "11111111.11111111.10000000.00000000",
+    "commonUseCase": "Half VPC address space ideal for splitting multi-region VPC peering setups.",
+    "terraformSnippet": "resource \"aws_vpc\" \"vpc_17\" {\n  cidr_block           = \"10.0.0.0/17\"\n  enable_dns_hostnames = true\n  tags = {\n    Name = \"peered-vpc-17\"\n  }\n}"
+  },
+  {
+    "subnet": "18",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 16382,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.192.0",
+    "binaryMask": "11111111.11111111.11000000.00000000",
+    "commonUseCase": "Large cloud subnet block for high-density Kubernetes (EKS/GKE) cluster worker nodes.",
+    "terraformSnippet": "resource \"aws_subnet\" \"eks_nodes_18\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.0.0/18\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"eks-high-density-nodes\"\n  }\n}"
+  },
+  {
+    "subnet": "19",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 8190,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.224.0",
+    "binaryMask": "11111111.11111111.11100000.00000000",
+    "commonUseCase": "Regional workload subnet for container platforms requiring high IP density.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_19\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.0.0/19\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"container-tier-19\"\n  }\n}"
+  },
+  {
+    "subnet": "20",
+    "defaultIp": "10.128.0.0",
+    "usableHosts": 4094,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.240.0",
+    "binaryMask": "11111111.11111111.11110000.00000000",
+    "commonUseCase": "GCP default custom VNet block and standard large availability zone subnet.",
+    "terraformSnippet": "resource \"google_compute_subnetwork\" \"subnet_20\" {\n  name          = \"custom-subnet-20\"\n  ip_cidr_range = \"10.128.0.0/20\"\n  region        = \"us-central1\"\n  network       = google_compute_network.custom.id\n}"
+  },
+  {
+    "subnet": "21",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 2046,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.248.0",
+    "binaryMask": "11111111.11111111.11111000.00000000",
+    "commonUseCase": "Medium-to-large availability zone subnet supporting up to 2,046 compute instances.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_21\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.0.0/21\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"app-tier-21\"\n  }\n}"
+  },
+  {
+    "subnet": "22",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 1022,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.252.0",
+    "binaryMask": "11111111.11111111.11111100.00000000",
+    "commonUseCase": "Standard subnet size for container orchestrators and enterprise application clusters.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_22\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.0.0/22\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"cluster-subnet-22\"\n  }\n}"
+  },
+  {
+    "subnet": "23",
+    "defaultIp": "10.0.0.0",
+    "usableHosts": 510,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.254.0",
+    "binaryMask": "11111111.11111111.11111110.00000000",
+    "commonUseCase": "Medium cloud subnet providing 510 usable hosts across paired Availability Zones.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_23\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.0.0/23\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"az1-subnet-23\"\n  }\n}"
+  },
+  {
+    "subnet": "24",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 254,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.0",
+    "binaryMask": "11111111.11111111.11111111.00000000",
+    "commonUseCase": "Standard Class C subnet block widely used in AWS VPC availability zones and LANs.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_24\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"192.168.1.0/24\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"prod-subnet-24\"\n  }\n}"
+  },
+  {
+    "subnet": "25",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 126,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.128",
+    "binaryMask": "11111111.11111111.11111111.10000000",
+    "commonUseCase": "Half Class C subnet ideal for dedicated public or private tier isolation.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_25\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"192.168.1.0/25\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"app-tier-25\"\n  }\n}"
+  },
+  {
+    "subnet": "26",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 62,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.192",
+    "binaryMask": "11111111.11111111.11111111.11000000",
+    "commonUseCase": "Quarter Class C subnet standard for API gateway tiers or database subnets.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_26\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"192.168.1.0/26\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"db-tier-26\"\n  }\n}"
+  },
+  {
+    "subnet": "27",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 30,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.224",
+    "binaryMask": "11111111.11111111.11111111.11100000",
+    "commonUseCase": "Small tier subnet common for load balancer target groups and NAT gateways.",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_27\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"192.168.1.0/27\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"alb-tier-27\"\n  }\n}"
+  },
+  {
+    "subnet": "28",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 14,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.240",
+    "binaryMask": "11111111.11111111.11111111.11110000",
+    "commonUseCase": "AWS VPC minimum allowable subnet size providing 14 usable IP addresses (9 in AWS).",
+    "terraformSnippet": "resource \"aws_subnet\" \"subnet_28\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"192.168.1.0/28\"\n  availability_zone = \"us-east-1a\"\n  tags = {\n    Name = \"aws-min-subnet-28\"\n  }\n}"
+  },
+  {
+    "subnet": "29",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 6,
+    "cloudReservedIps": 5,
+    "subnetMask": "255.255.255.248",
+    "binaryMask": "11111111.11111111.11111111.11111000",
+    "commonUseCase": "Micro-subnet for small firewall clusters, hardware appliances, or transit nodes.",
+    "terraformSnippet": "# Note: AWS VPC subnets require a minimum size of /28.\n# /29 subnets are defined via Security Group rule CIDRs or custom router ACLs.\nresource \"aws_vpc_security_group_ingress_rule\" \"ingress_29\" {\n  security_group_id = aws_security_group.app.id\n  cidr_ipv4         = \"192.168.1.0/29\"\n  from_port         = 443\n  ip_protocol       = \"tcp\"\n  to_port           = 443\n}"
+  },
+  {
+    "subnet": "30",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 2,
+    "cloudReservedIps": 4,
+    "subnetMask": "255.255.255.252",
+    "binaryMask": "11111111.11111111.11111111.11111100",
+    "commonUseCase": "Point-to-point router links and private interconnect virtual interfaces.",
+    "terraformSnippet": "# Note: AWS VPC subnets require a minimum size of /28.\n# /30 subnets represent point-to-point interconnects & Transit Gateway routes.\nresource \"aws_ec2_transit_gateway_route\" \"p2p_30\" {\n  destination_cidr_block         = \"192.168.1.0/30\"\n  transit_gateway_route_table_id = aws_ec2_transit_gateway_route_table.main.id\n  transit_gateway_attachment_id  = aws_ec2_transit_gateway_connect_peer.peer.id\n}"
+  },
+  {
+    "subnet": "31",
+    "defaultIp": "192.168.1.0",
+    "usableHosts": 2,
+    "cloudReservedIps": 0,
+    "subnetMask": "255.255.255.254",
+    "binaryMask": "11111111.11111111.11111111.11111110",
+    "commonUseCase": "RFC 3021 point-to-point links using zero broadcast addresses for router links.",
+    "terraformSnippet": "# Note: AWS VPC subnets require a minimum size of /28.\n# /31 subnets (RFC 3021) are used for point-to-point router links & DirectConnect BGP.\nresource \"aws_route\" \"p2p_31\" {\n  route_table_id         = aws_route_table.core.id\n  destination_cidr_block = \"192.168.1.0/31\"\n  transit_gateway_id     = aws_ec2_transit_gateway.main.id\n}"
+  },
+  {
+    "subnet": "32",
+    "defaultIp": "192.168.1.1",
+    "usableHosts": 1,
+    "cloudReservedIps": 0,
+    "subnetMask": "255.255.255.255",
+    "binaryMask": "11111111.11111111.11111111.11111111",
+    "commonUseCase": "Single host loopback address, host route, or security group rule target IP.",
+    "terraformSnippet": "# Note: AWS VPC subnets require a minimum size of /28.\n# /32 represents a single host route or Security Group ingress rule.\nresource \"aws_vpc_security_group_ingress_rule\" \"host_32\" {\n  security_group_id = aws_security_group.app.id\n  cidr_ipv4         = \"192.168.1.1/32\"\n  from_port         = 22\n  ip_protocol       = \"tcp\"\n  to_port           = 22\n}"
+  }
+]

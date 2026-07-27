@@ -1,0 +1,322 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CIDRCalculator from '../../components/tools/CIDRCalculator';
+import RelatedTools from '../../components/shared/RelatedTools.astro';
+import subnetsData from '../../data/cidr-subnets.json';
+
+export async function getStaticPaths() {
+  return subnetsData.map((item, index) => {
+    // In CIDR notation:
+    // Smaller slash number = Larger network (e.g., /23 provides double the hosts of /24)
+    // Larger slash number = Smaller network (e.g., /25 provides half the hosts of /24)
+    const prevSubnet = index > 0 ? subnetsData[index - 1] : null; // Next larger network
+    const nextSubnet = index < subnetsData.length - 1 ? subnetsData[index + 1] : null; // Next smaller network
+    return {
+      params: { subnet: item.subnet },
+      props: { data: item, prevSubnet, nextSubnet },
+    };
+  });
+}
+
+const { data, prevSubnet, nextSubnet } = Astro.props;
+const subnetNum = parseInt(data.subnet, 10);
+const pageTitle = `Usable Host Range for /${data.subnet} Subnet | ConfigDev Offline Calculator`;
+const pageDescription = `/${data.subnet} subnet: ${data.usableHosts.toLocaleString()} usable hosts, netmask ${data.subnetMask}. Binary mask, cloud reserved IPs & Terraform snippet. Free client-side IPv4 tool.`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": `https://configdev.com/cidr-subnet-calculator/${data.subnet}-subnet#article`,
+      "headline": `CIDR /${data.subnet} Subnet Technical Specifications & Host Calculations`,
+      "description": `Detailed IPv4 subnet parameters for /${data.subnet} networks. Netmask: ${data.subnetMask}. Usable host capacity: ${data.usableHosts.toLocaleString()} IPs. Common use case: ${data.commonUseCase}`,
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "name": "ConfigDev",
+        "url": "https://configdev.com"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "ConfigDev",
+        "url": "https://configdev.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://configdev.com/icon.png"
+        }
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `https://configdev.com/cidr-subnet-calculator/${data.subnet}-subnet#app`,
+      "url": `https://configdev.com/cidr-subnet-calculator/${data.subnet}-subnet`,
+      "name": `/${data.subnet} CIDR Subnet Calculator`,
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "Requires JavaScript. Runs 100% client-side inside local browser memory sandbox."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://configdev.com/" },
+        { "@type": "ListItem", "position": 2, "name": "CIDR Subnet Calculator", "item": "https://configdev.com/cidr-subnet-calculator" },
+        { "@type": "ListItem", "position": 3, "name": `/${data.subnet} Subnet`, "item": `https://configdev.com/cidr-subnet-calculator/${data.subnet}-subnet` }
+      ]
+    }
+  ]
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
+
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {/* Breadcrumb Navigation */}
+    <nav aria-label="Breadcrumb" class="mb-8">
+      <ol class="flex items-center gap-2 text-sm text-neutral-500">
+        <li>
+          <a
+            href="/"
+            class="hover:text-neutral-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm"
+          >
+            Home
+          </a>
+        </li>
+        <li class="text-neutral-400">/</li>
+        <li>
+          <a
+            href="/cidr-subnet-calculator"
+            class="hover:text-neutral-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm"
+          >
+            CIDR Calculator
+          </a>
+        </li>
+        <li class="text-neutral-400">/</li>
+        <li class="font-bold text-neutral-900 font-mono">/{data.subnet} Subnet</li>
+      </ol>
+    </nav>
+
+    {/* Header Section Layout */}
+    <header class="mb-8 pb-8 border-b border-neutral-200">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded text-xs font-mono font-bold text-amber-800 mb-3">
+            CIDR Prefix: /{data.subnet}
+          </div>
+          <h1 class="text-3xl font-bold text-neutral-900 tracking-tight mb-3">
+            Usable Host Range for /{data.subnet} Subnet
+          </h1>
+          <p class="text-base text-neutral-500 max-w-2xl leading-relaxed">
+            {data.commonUseCase} Pre-calculated routing boundaries, binary mapping mask, cloud provider allocation metrics, and copy-ready Terraform snippets.
+          </p>
+        </div>
+
+        <div class="shrink-0 inline-flex items-center gap-2 px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 whitespace-nowrap self-start" role="status">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+          100% Free &amp; Secure Client-Side Sandbox
+        </div>
+      </div>
+    </header>
+
+    {/* Pre-Loaded Instant Calculator Workspace */}
+    <section class="mb-12" aria-label="Interactive CIDR Calculator">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-700 font-mono">
+          Interactive /{data.subnet} Subnet Workspace
+        </h2>
+        <span class="text-xs font-mono text-neutral-500 bg-neutral-100 px-2 py-0.5 rounded">
+          Pre-loaded Seed: {data.defaultIp}/{data.subnet}
+        </span>
+      </div>
+      <CIDRCalculator client:load defaultIp={data.defaultIp} defaultCidr={subnetNum} />
+    </section>
+
+    {/* Technical Specifications Grid & Data Table */}
+    <section class="mb-12 border border-neutral-200 rounded-xl overflow-hidden bg-white shadow-sm" aria-labelledby="specs-heading">
+      <div class="px-6 py-4 bg-neutral-50 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 id="specs-heading" class="text-sm font-bold uppercase tracking-wider text-neutral-900 font-mono">
+          Pre-Computed /{data.subnet} Subnet Technical Specifications
+        </h2>
+        <span class="text-xs text-neutral-500 font-mono">Verified 32-bit Bitwise Calculation Matrix</span>
+      </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 font-mono block mb-1">
+              Subnet Mask (Dotted Decimal)
+            </span>
+            <span class="text-base font-bold text-neutral-900 font-mono block break-all">
+              {data.subnetMask}
+            </span>
+          </div>
+
+          <div class="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 font-mono block mb-1">
+              Usable Host Capacity
+            </span>
+            <span class="text-base font-bold text-emerald-600 font-mono block">
+              {data.usableHosts.toLocaleString()} IPs
+            </span>
+          </div>
+
+          <div class="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 font-mono block mb-1">
+              Cloud Reserved IPs (AWS)
+            </span>
+            <span class="text-base font-bold text-amber-600 font-mono block">
+              {data.cloudReservedIps} IPs
+            </span>
+          </div>
+
+          <div class="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 font-mono block mb-1">
+              Default Range Seed
+            </span>
+            <span class="text-base font-bold text-neutral-900 font-mono block break-all">
+              {data.defaultIp}/{data.subnet}
+            </span>
+          </div>
+        </div>
+
+        {/* Deep Specs Table */}
+        <div class="overflow-x-auto border border-neutral-200 rounded-lg mb-8">
+          <table class="w-full text-left font-mono text-xs text-neutral-700 bg-white">
+            <tbody class="divide-y divide-neutral-200">
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900 w-1/3">Binary Mask Blueprint</th>
+                <td class="px-4 py-3 text-neutral-800 break-all font-semibold">{data.binaryMask}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">CIDR Notation</th>
+                <td class="px-4 py-3 text-neutral-800 font-semibold">/{data.subnet}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">Netmask Address</th>
+                <td class="px-4 py-3 text-neutral-800 font-semibold">{data.subnetMask}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">Total Host Addresses</th>
+                <td class="px-4 py-3 text-neutral-800 font-semibold">{(data.usableHosts + (subnetNum >= 31 ? 0 : 2)).toLocaleString()}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">Usable Hosts (Standard IPv4)</th>
+                <td class="px-4 py-3 text-emerald-600 font-bold">{data.usableHosts.toLocaleString()} usable IPs</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">Cloud Net Capacity (AWS / GCP)</th>
+                <td class="px-4 py-3 text-neutral-800 font-semibold">
+                  {Math.max(0, data.usableHosts + (subnetNum >= 31 ? 0 : 2) - data.cloudReservedIps).toLocaleString()} usable IPs
+                  <span class="text-neutral-400 text-[11px] font-normal block mt-0.5">
+                    (AWS reserves 5 addresses: Network, VPC Router, DNS, Reserved, Broadcast)
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-3 bg-neutral-50 font-bold text-neutral-900">Primary Architectural Use Case</th>
+                <td class="px-4 py-3 text-neutral-800 font-normal">{data.commonUseCase}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Copyable IaC Terraform Block */}
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-bold text-neutral-700 uppercase tracking-wider font-mono">
+              Terraform IaC Configuration Block (/{data.subnet})
+            </p>
+            <span class="text-[11px] text-neutral-400 font-mono">Copy-ready infrastructure code</span>
+          </div>
+          <div class="relative bg-neutral-900 rounded-lg p-4 overflow-x-auto text-xs font-mono text-neutral-100 border border-neutral-800">
+            <pre class="text-emerald-400">{data.terraformSnippet}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Internal Linking & Related Subnets Matrix */}
+    <section class="mb-12 border-t border-neutral-200 pt-10" aria-labelledby="related-subnets-heading">
+      <h2 id="related-subnets-heading" class="text-lg font-bold text-neutral-900 mb-6">
+        Related CIDR Subnet Specifications
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        {prevSubnet ? (
+          <a
+            href={`/cidr-subnet-calculator/${prevSubnet.subnet}-subnet`}
+            class="group p-4 bg-white border border-neutral-200 rounded-xl hover:border-amber-500 transition-all shadow-sm flex flex-col justify-between"
+          >
+            <div>
+              <span class="text-[10px] font-bold text-amber-600 font-mono uppercase tracking-wider block mb-1">
+                &larr; Larger Network (Double Host Capacity)
+              </span>
+              <span class="text-base font-bold text-neutral-900 font-mono group-hover:text-amber-600 transition-colors">
+                /{prevSubnet.subnet} Subnet ({prevSubnet.usableHosts.toLocaleString()} Usable Hosts)
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500 mt-2 line-clamp-2">
+              {prevSubnet.commonUseCase}
+            </p>
+          </a>
+        ) : (
+          <div class="p-4 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-400 font-mono flex items-center justify-center">
+            Maximum supernet prefix boundary (/3) reached.
+          </div>
+        )}
+
+        {nextSubnet ? (
+          <a
+            href={`/cidr-subnet-calculator/${nextSubnet.subnet}-subnet`}
+            class="group p-4 bg-white border border-neutral-200 rounded-xl hover:border-amber-500 transition-all shadow-sm flex flex-col justify-between"
+          >
+            <div>
+              <span class="text-[10px] font-bold text-amber-600 font-mono uppercase tracking-wider block mb-1">
+                Smaller Network (Half Host Capacity) &rarr;
+              </span>
+              <span class="text-base font-bold text-neutral-900 font-mono group-hover:text-amber-600 transition-colors">
+                /{nextSubnet.subnet} Subnet ({nextSubnet.usableHosts.toLocaleString()} Usable Hosts)
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500 mt-2 line-clamp-2">
+              {nextSubnet.commonUseCase}
+            </p>
+          </a>
+        ) : (
+          <div class="p-4 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-400 font-mono flex items-center justify-center">
+            Single host boundary (/32) reached.
+          </div>
+        )}
+      </div>
+
+      {/* Popular CIDR Quick Shortcuts Grid */}
+      <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-700 font-mono mb-3">
+          Popular Cloud &amp; DevOps CIDR Prefixes
+        </h3>
+        <div class="flex flex-wrap gap-2">
+          {['8', '16', '20', '24', '25', '26', '27', '28', '30', '32'].map((item) => (
+            <a
+              href={`/cidr-subnet-calculator/${item}-subnet`}
+              class={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                item === data.subnet
+                  ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm'
+                  : 'bg-white text-neutral-700 border-neutral-200 hover:border-amber-500 hover:text-amber-700'
+              }`}
+            >
+              /{item} Subnet
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Related Tools Navigation */}
+    <RelatedTools tools={[
+      { href: '/cidr-subnet-calculator', title: 'Full CIDR Subnet Calculator', description: 'Interactive visual subnet calculator & IP range splitter.', icon: 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z' },
+      { href: '/cron-to-systemd-converter', title: 'Crontab to Systemd Converter', description: 'Translate legacy cron expressions into production-ready systemd unit files.', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { href: '/pii-masker-log-scrubber', title: 'PII Masker & Log Scrubber', description: 'Redact emails, secrets, tokens, and IPs from server logs locally.', icon: 'M12 15v2m0 0v3m0-3h3m-3 0H9m12-3a9 9 0 11-18 0 9 9 0 0118 0zM12 5V3m0 2L9 3m3 2l3-3' },
+    ]} />
+  </main>
+</Layout>
