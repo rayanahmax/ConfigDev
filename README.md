@@ -1,44 +1,208 @@
 # ConfigDev
 
-**[https://configdev.com/](https://configdev.com/)**
+**Live site: [https://configdev.com](https://configdev.com)**
 
-**Modern, client-side developer utilities for DevOps and backend engineers.**
+A collection of free, client-side infrastructure utilities for DevOps engineers, cloud architects, SREs, and backend developers. Every tool runs entirely inside the browser — no uploads, no server round-trips, no data egress.
 
-ConfigDev is a suite of zero-latency, privacy-first tools designed to help developers solve everyday problems without compromising data security or infrastructure integrity. 
+---
 
-## 🛡️ The Local-First, Privacy-First Philosophy
+## Tools
 
-In modern engineering, pasting sensitive data (like stack traces, configuration files, and API logs) into random online utilities or generative AI interfaces is a massive security risk. 
+### Security & DevSecOps
 
-ConfigDev solves this by adhering strictly to a **Local-First, Privacy-First** philosophy:
-- **Zero Ingress**: Data never leaves your machine. All parsing, formatting, and scrubbing happens natively inside your browser's local sandbox (V8 runtime).
-- **No Backend Databases**: We don't store your history, logs, or configurations.
-- **100% Network Isolation**: Once the app loads, you can disable your internet connection, and the tools will continue to function perfectly.
+| Tool | URL | Description |
+|---|---|---|
+| PII Masker & Log Scrubber | `/pii-masker-log-scrubber` | Redact emails, IPs, JWTs, API keys, and secrets from raw log dumps using local regex execution |
+| K8s Manifest Sanitizer | `/k8s-manifest-sanitizer` | Base64 encode and decode Kubernetes Secret data blocks, convert `stringData` to `data`, and scrub manifests for safe Git commits |
 
-## 🚀 Hero Tools
+### Infrastructure & Config
 
-- [**PII Masker & Log Scrubber**](https://configdev.com/pii-masker-log-scrubber): A powerful regex-driven engine that strips sensitive PII (emails, IPs, JWTs, Secrets, Credit Cards) out of raw logs locally so you can safely share them with LLMs.
-- [**CIDR Subnet Calculator**](https://configdev.com/cidr-subnet-calculator): A fast, visual subnet mask calculator for DevOps and networking engineers to plan IP ranges locally without internet connection.
-- [**Cron to Systemd Converter**](https://configdev.com/cron-to-systemd-converter): Easily translate legacy crontab expressions into modern Systemd timer units and service files.
-- [**CSV to JSON Schema**](https://configdev.com/csv-to-json-schema): Instantly convert flat CSV data into nested JSON schemas directly in your browser.
-- [**ENV to JSON**](https://configdev.com/env-to-json): Convert flat `.env` variable lists into structured JSON objects.
-- [**JSON to ENV**](https://configdev.com/json-to-env): Transform nested or flat JSON objects back into flattened `.env` variable syntax.
+| Tool | URL | Description |
+|---|---|---|
+| Crontab to Systemd Converter | `/cron-to-systemd-converter` | Translate legacy crontab expressions into production-ready systemd `.service` and `.timer` unit files |
+| Env to JSON Converter | `/env-to-json` | Parse standard `.env` key-value assignment files into clean, formatted JSON objects |
+| JSON to Env Converter | `/json-to-env` | Flatten nested JSON objects into standard `.env` key-value lines with configurable delimiter formatting |
 
-## 💻 Development
+### Networking & Data
 
-This project is built with [Astro](https://astro.build/) for exceptional performance and zero-JS static rendering by default.
+| Tool | URL | Description |
+|---|---|---|
+| CIDR Subnet Calculator | `/cidr-subnet-calculator` | Compute subnet boundaries, usable host ranges, broadcast addresses, and network masks for any IPv4 block |
+| CSV to JSON Schema Builder | `/csv-to-json-schema` | Inspect CSV column structures and auto-generate a valid JSON Schema Draft-07 specification file |
 
-### Setup
+---
 
-```bash
-npm install
-npm run dev
+## Architecture
+
+All tools follow the same pattern: a static Astro page wraps a React component mounted with `client:load`. The Astro layer handles all static output — layout, SEO metadata, JSON-LD structured data, educational content, and FAQ sections. The React component handles all interactive state — inputs, transformations, copy/download actions.
+
+No tool makes any outbound network request after page load. Transformations use only browser-native APIs: `btoa`, `atob`, `TextEncoder`, `URL`, `FileReader`, `Blob`. You can verify this by opening DevTools Network tab while using any tool.
+
+### CIDR Programmatic Routes
+
+The CIDR Subnet Calculator generates a static detail page for every IPv4 prefix from `/3` to `/32` using Astro's `getStaticPaths`. Each page at `/cidr-subnet-calculator/[n]-subnet` is pre-rendered at build time from `src/data/cidr-subnets.json`, which contains pre-computed values for each prefix: subnet mask, binary mask, usable host count, AWS reserved IP count, default range seed, common use case, and a ready-to-copy Terraform block.
+
+The `CIDRCalculator` component accepts optional `defaultIp` and `defaultCidr` props so each detail page pre-loads the calculator with the correct seed values for that prefix.
+
+---
+
+## Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Astro v7, static output mode |
+| Interactive components | React 19 with `client:load` hydration |
+| Styling | Tailwind CSS v4 |
+| Deployment | Cloudflare Pages |
+| Sitemap | `@astrojs/sitemap` with per-page priority config |
+| Type checking | TypeScript via `@astrojs/check` |
+
+---
+
+## Project Structure
+
+```
+src/
+├── components/
+│   ├── shared/
+│   │   ├── Navbar.astro          # Site-wide nav, tools grouped by category
+│   │   ├── Footer.astro
+│   │   └── RelatedTools.astro    # Cross-linking widget on every tool page
+│   └── tools/
+│       ├── CIDRCalculator.tsx    # Accepts defaultIp, defaultCidr, subnet props
+│       ├── CronToSystemd.tsx
+│       ├── CsvToSchema.tsx
+│       ├── EnvToJson.tsx
+│       ├── JsonToEnv.tsx
+│       ├── K8sManifestSanitizer.tsx
+│       └── PiiScrubber.tsx
+├── data/
+│   └── cidr-subnets.json         # Pre-computed specs for all /3-/32 prefixes
+├── layouts/
+│   └── Layout.astro              # HTML shell, canonical URL, meta tags, GA/Yandex
+├── pages/
+│   ├── index.astro               # Homepage: category grid, search/filter tabs
+│   ├── cidr-subnet-calculator.astro
+│   ├── cidr-subnet-calculator/
+│   │   └── [subnet]-subnet.astro # Generates /3-subnet through /32-subnet at build time
+│   ├── k8s-manifest-sanitizer.astro
+│   ├── pii-masker-log-scrubber.astro
+│   ├── cron-to-systemd-converter.astro
+│   ├── csv-to-json-schema.astro
+│   ├── env-to-json.astro
+│   ├── json-to-env.astro
+│   ├── about-us.astro
+│   ├── contact.astro
+│   ├── privacy.astro
+│   ├── terms.astro
+│   ├── 404.astro
+│   └── 500.astro
+└── styles/
+    └── global.css
+public/
+├── robots.txt                    # Crawl directives, error/legal pages blocked
+├── llms.txt                      # LLM-readable tool manifest
+├── _redirects                    # Cloudflare Pages redirect rules
+├── favicon.svg
+└── icon.png
+astro.config.mjs                  # Site URL, sitemap priorities, build format, integrations
 ```
 
-### Deployment
+---
 
-ConfigDev is configured for seamless deployment to Cloudflare Pages. Make sure to define your environment variables (like `PUBLIC_GA_ID`) in your platform settings before deploying!
+## Development
 
-## 📜 License
+**Prerequisites:** Node.js >= 20.0.0
 
-This project is open-source and licensed under the [MIT License](LICENSE).
+```bash
+# Install dependencies
+npm install
+
+# Start local dev server (http://localhost:4321)
+npm run dev
+
+# Type-check all Astro and TSX files
+npm run lint
+
+# Production build (outputs to dist/)
+npm run build
+
+# Preview production build locally
+npm run preview
+```
+
+The build emits flat `.html` files (`/page-name.html`, not `/page-name/index.html`) because `build.format` is set to `file` in `astro.config.mjs`. This eliminates the trailing-slash duplicate URL problem in Google Search Console.
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and fill in values as needed. Both variables are optional — the site builds and runs fully without them.
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Purpose |
+|---|---|
+| `PUBLIC_GA_ID` | Google Analytics 4 measurement ID (e.g. `G-XXXXXXXXXX`) |
+| `PUBLIC_YANDEX_VERIFICATION` | Yandex Webmaster verification token |
+
+These are injected into `Layout.astro` at build time via `import.meta.env`. The `PUBLIC_` prefix makes them safe for client-side exposure in Astro.
+
+---
+
+## Deployment
+
+The project deploys to Cloudflare Pages.
+
+- Build command: `npm run build`
+- Output directory: `dist/`
+- Node version: 22
+
+Set `PUBLIC_GA_ID` and `PUBLIC_YANDEX_VERIFICATION` in the Cloudflare Pages environment variables dashboard if needed.
+
+Manual deploy via Wrangler:
+
+```bash
+npm run deploy
+```
+
+This runs `wrangler pages deploy dist --project-name configdev --commit-dirty=true`.
+
+---
+
+## CI Pipeline
+
+GitHub Actions runs on every push to `main` and every pull request targeting `main`.
+
+Two jobs run sequentially:
+
+1. **Lint** — runs `npm run lint` (`astro check`) to catch type errors and Astro diagnostics
+2. **Build** — runs `npm run build` after lint passes; uploads `dist/` as an artifact (7-day retention)
+
+Both jobs use Node 22 and `npm ci` for reproducible installs. In-progress runs for the same branch are cancelled when new commits arrive.
+
+---
+
+## SEO & Crawlability
+
+- Sitemap generated at `/sitemap-index.xml` by `@astrojs/sitemap`
+- All 7 tool pages: `priority 1.0`, `changefreq weekly`
+- Homepage and about: `priority 0.8`, `changefreq monthly`
+- Error pages (`/404`, `/500`) and legal pages (`/terms`, `/privacy`, `/contact`) excluded from sitemap and blocked in `robots.txt`
+- Every tool page includes JSON-LD structured data: `WebApplication`, `FAQPage`, and `BreadcrumbList`
+- CIDR detail pages include `TechArticle`, `WebApplication`, and `BreadcrumbList` structured data
+- Canonical URLs set via `<link rel="canonical">` in `Layout.astro`
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
