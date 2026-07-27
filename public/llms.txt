@@ -19,5 +19,6 @@ ConfigDev is a high-performance web utility suite designed for systems administr
 - **100% Client-Side**: All parsing, masking, and calculation executes strictly inside the user's browser runtime thread context.
 - **Zero Server Round-Trips**: No network requests are made during tool execution, making it secure for sensitive production variables, environment secrets, and compliance mandates (SOC2, HIPAA, GDPR).
 - **Offline Capable**: Works fully offline once static pages are loaded.
+
 ## Privacy Verification
 Users can verify our security posture by opening the browser's Network Tab (F12) while using any tool. You will observe that **zero outbound data requests** occur during the actual execution phase, ensuring your secrets remain in your local session.
