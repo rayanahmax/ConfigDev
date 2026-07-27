@@ -53,10 +53,28 @@ export default defineConfig({
           'https://configdev.com/csv-to-json-schema',
         ];
         const isHero = heroTools.some((url) => item.url === url || item.url === url + '/');
+        const isSubnetPage = item.url.includes('/cidr-subnet-calculator/') && item.url.includes('-subnet');
+
+        if (isHero) {
+          return {
+            ...item,
+            priority: 1.0,
+            changefreq: EnumChangefreq.WEEKLY,
+          };
+        }
+
+        if (isSubnetPage) {
+          return {
+            ...item,
+            priority: 0.9,
+            changefreq: EnumChangefreq.WEEKLY,
+          };
+        }
+
         return {
           ...item,
-          priority: isHero ? 1.0 : 0.8,
-          changefreq: isHero ? EnumChangefreq.WEEKLY : EnumChangefreq.MONTHLY,
+          priority: 0.8,
+          changefreq: EnumChangefreq.MONTHLY,
         };
       },
     }),
