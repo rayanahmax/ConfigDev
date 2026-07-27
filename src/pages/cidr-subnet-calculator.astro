@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import CIDRCalculator from '../components/tools/CIDRCalculator';
 import RelatedTools from '../components/shared/RelatedTools.astro';
+import subnetsData from '../data/cidr-subnets.json';
 
 const toolFaqs = [
   {
@@ -207,13 +208,13 @@ Broadcast: 172.16.15.255</pre>
       </div>
     </section>
 
-    {/* 5. Subnet Cheat Sheet Reference Module */}
+    {/* 5. Subnet Cheat Sheet Reference Module with Internal Links */}
     <section id="subnet-cheat-sheet" class="max-w-3xl mx-auto border-t border-neutral-200 pt-12 mb-16" aria-labelledby="cheat-heading">
       <h2 id="cheat-heading" class="text-lg font-bold text-neutral-900 mb-4">Core Subnet Cheat Sheet Matrix</h2>
       <p class="text-sm text-neutral-600 mb-4 leading-relaxed">
         A quick-reference mask structure guide for mapping the most common local network configurations across typical DevOps and cloud environments:
       </p>
-      <div class="overflow-x-auto border border-neutral-200 rounded-xl">
+      <div class="overflow-x-auto border border-neutral-200 rounded-xl mb-12">
         <table class="w-full text-left font-mono text-xs text-neutral-700 bg-white">
           <thead class="bg-neutral-50 text-neutral-500 uppercase text-[10px] tracking-wider border-b border-neutral-200">
             <tr>
@@ -221,16 +222,52 @@ Broadcast: 172.16.15.255</pre>
               <th class="px-4 py-3 font-bold">Subnet Mask</th>
               <th class="px-4 py-3 font-bold">Total Host Count</th>
               <th class="px-4 py-3 font-bold">Usable Capacity</th>
+              <th class="px-4 py-3 font-bold text-right">Details</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-neutral-200">
-            <tr><td class="px-4 py-2.5 font-bold text-neutral-900">/24</td><td class="px-4 py-2.5">255.255.255.0</td><td class="px-4 py-2.5">256</td><td class="px-4 py-2.5 text-emerald-600 font-bold">254</td></tr>
-            <tr><td class="px-4 py-2.5 font-bold text-neutral-900">/25</td><td class="px-4 py-2.5">255.255.255.128</td><td class="px-4 py-2.5">128</td><td class="px-4 py-2.5 text-emerald-600 font-bold">126</td></tr>
-            <tr><td class="px-4 py-2.5 font-bold text-neutral-900">/26</td><td class="px-4 py-2.5">255.255.255.192</td><td class="px-4 py-2.5">64</td><td class="px-4 py-2.5 text-emerald-600 font-bold">62</td></tr>
-            <tr><td class="px-4 py-2.5 font-bold text-neutral-900">/27</td><td class="px-4 py-2.5">255.255.255.224</td><td class="px-4 py-2.5">32</td><td class="px-4 py-2.5 text-emerald-600 font-bold">30</td></tr>
-            <tr><td class="px-4 py-2.5 font-bold text-neutral-900">/30</td><td class="px-4 py-2.5">255.255.255.252</td><td class="px-4 py-2.5">4</td><td class="px-4 py-2.5 text-emerald-600 font-bold">2</td></tr>
+            {subnetsData.filter(s => ['8', '12', '16', '20', '24', '25', '26', '27', '28', '30', '32'].includes(s.subnet)).map((item) => (
+              <tr class="hover:bg-neutral-50 transition-colors">
+                <td class="px-4 py-2.5 font-bold text-neutral-900">
+                  <a href={`/cidr-subnet-calculator/${item.subnet}-subnet`} class="hover:text-amber-600 font-bold underline decoration-amber-500/40">
+                    /{item.subnet} Subnet
+                  </a>
+                </td>
+                <td class="px-4 py-2.5">{item.subnetMask}</td>
+                <td class="px-4 py-2.5">{(item.usableHosts + (parseInt(item.subnet, 10) >= 31 ? 0 : 2)).toLocaleString()}</td>
+                <td class="px-4 py-2.5 text-emerald-600 font-bold">{item.usableHosts.toLocaleString()}</td>
+                <td class="px-4 py-2.5 text-right">
+                  <a href={`/cidr-subnet-calculator/${item.subnet}-subnet`} class="text-amber-600 font-semibold hover:underline">
+                    View /{item.subnet} Specs &rarr;
+                  </a>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
+      </div>
+    </section>
+
+    {/* 5b. Complete CIDR Subnet Directory (Internal pSEO Link Hub) */}
+    <section id="subnet-directory" class="max-w-3xl mx-auto border-t border-neutral-200 pt-12 mb-16" aria-labelledby="directory-heading">
+      <h2 id="directory-heading" class="text-lg font-bold text-neutral-900 mb-2">Browse All CIDR Subnet Specifications &amp; Calculators</h2>
+      <p class="text-sm text-neutral-600 mb-6 leading-relaxed">
+        Select any IPv4 CIDR prefix below to view pre-computed routing specs, binary masks, cloud host limits, and copyable Terraform configuration blocks:
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {subnetsData.map((item) => (
+          <a
+            href={`/cidr-subnet-calculator/${item.subnet}-subnet`}
+            class="flex flex-col p-3 bg-neutral-50 hover:bg-amber-50 border border-neutral-200 hover:border-amber-400 rounded-lg transition-all text-left group"
+          >
+            <span class="text-xs font-bold font-mono text-neutral-900 group-hover:text-amber-700">
+              /{item.subnet} Subnet
+            </span>
+            <span class="text-[11px] font-mono text-neutral-500 mt-1">
+              {item.usableHosts.toLocaleString()} hosts
+            </span>
+          </a>
+        ))}
       </div>
     </section>
 
